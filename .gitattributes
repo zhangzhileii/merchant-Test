@@ -3,3 +3,4 @@
 *.mjs text eol=lf
 *.sql text eol=lf
 *.png binary
+*.sh text eol=lf
