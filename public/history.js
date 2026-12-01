@@ -74,6 +74,7 @@ var inputHistory = (function () {
       if (input.disabled) return;
       if (closeMenu && closeMenu !== close) closeMenu();
       visible = entries(id).filter(function (v) { return secret || (v && (!query || v.toLowerCase().indexOf(query.toLowerCase()) >= 0)); });
+      if (query && !visible.length) { close(); return; }
       menu.textContent = ''; active = -1;
       input.removeAttribute('aria-activedescendant');
       visible.forEach(function (v,i) {

@@ -12,7 +12,8 @@ vhost=/www/server/panel/vhost/nginx/gtt-merchant-test.conf
 test "$(id -u)" -eq 0
 test -f "$base/.gtt-merchant-test"
 [[ "$release" == "$base"/wallet-releases/* ]]
-command -v npm >/dev/null
+nodebin=$(dirname "$(readlink -f "$node")")
+test -x "$nodebin/npm"
 grep -Fq 'server_name merchant-test.gttgames.com;' "$vhost"
 test -x "$node"
 master=$(cat /www/server/nginx/logs/nginx.pid)
@@ -42,9 +43,11 @@ if [[ $(dbadmin -Atc "select exists(select from pg_database where datname='gtt_q
 mv "$state/config/profile.new" "$state/config/profile.json"
 chgrp "$user" "$state/config/"*.json; chmod 0640 "$state/config/"*.json
 # 按独立仓库的锁文件安装生产依赖。
-(cd "$release/merchant-Test" && PATH="$(dirname "$node"):$PATH" npm ci --omit=dev --ignore-scripts --no-audit --no-fund)
+(cd "$release/merchant-Test" && PATH="$nodebin:$PATH" "$nodebin/npm" ci --omit=dev --ignore-scripts --no-audit --no-fund)
 chmod -R a+rX "$release"
 unit=/etc/systemd/system/gtt-qa-wallet.service
+previous_unit=$(mktemp "$state/unit-before-XXXXXXXX")
+if [[ -s "$unit" ]]; then cp -p "$unit" "$previous_unit"; fi
 cat > "$unit" <<UNIT
 [Unit]
 Description=GTT shared test merchant wallet
@@ -69,7 +72,10 @@ WantedBy=multi-user.target
 UNIT
 chmod 0644 "$unit"; systemctl daemon-reload; systemctl enable gtt-qa-wallet >/dev/null; systemctl restart gtt-qa-wallet
 for i in {1..25}; do curl -fsS http://127.0.0.1:18123/test-wallet/health >/dev/null 2>&1 && break; sleep 1; done
-curl -fsS http://127.0.0.1:18123/test-wallet/health
+if ! curl -fsS http://127.0.0.1:18123/test-wallet/health; then
+  if [[ -s "$previous_unit" ]]; then cp -p "$previous_unit" "$unit"; systemctl daemon-reload; systemctl restart gtt-qa-wallet; fi
+  exit 1
+fi
 snippet=/usr/local/lib/gtt-merchant-test/qa-wallet.nginx
 test ! -e "$snippet" || grep -q '^# gtt-qa-wallet$' "$snippet"
 cat > "$snippet" <<'NGINX'

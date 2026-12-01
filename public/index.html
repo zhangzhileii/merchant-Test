@@ -17,12 +17,14 @@
     <section aria-labelledby="config-title">
       <div class="heading"><h2 id="config-title">接入配置</h2><button type="button" id="disconnect" hidden>更换商户</button></div>
       <form id="config" autocomplete="off">
+        <div class="actions"><button type="button" class="primary" id="online" hidden>接入线上测试商户</button><button type="button" id="local" hidden>使用本机测试商户</button></div>
+        <details class="manual"><summary>手动填写商户接入配置</summary>
         <div class="fields credentials">
           <label>GTT 网关地址<input id="gateway" type="url" required placeholder="https://gateway.example.com" spellcheck="false"></label>
           <label>商户号<input id="merchant" required placeholder="GTT000001" spellcheck="false" maxlength="9"></label>
           <label>商户密钥<input id="secret" type="password" required maxlength="64" autocomplete="off" placeholder="输入 merchant_secret"></label>
         </div>
-        <div class="actions"><button class="primary" id="connect">连接并加载目录</button><button type="button" id="online" hidden>接入线上测试商户</button><button type="button" id="local" hidden>使用本机测试商户</button></div>
+        <div class="actions"><button class="primary" id="connect">连接并加载目录</button></div></details>
       </form>
       <p id="identity" hidden></p>
       <form id="playerForm" class="fields player">

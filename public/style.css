@@ -45,6 +45,10 @@ input,select{background:white;color:#173936;border:1px solid #a8bfb8;border-radi
 .mast nav a{color:#e6faf4;text-decoration:none;border:1px solid #63877d;border-radius:4px;padding:6px 9px;margin:3px;font-size:13px}
 .mast nav a:hover,.mast nav a:focus{background:#27594f;outline-color:white}
 .history-field,.history-line{min-width:0}
+#lookup-form{display:grid;grid-template-columns:minmax(105px,480px) auto;align-items:end;justify-content:start;grid-gap:8px}
+#lookup-form .actions,#lookup-form .actions button{margin:0}
+#lookup-form .actions button{min-height:42px}
+details.manual{margin-top:14px}details.manual summary{cursor:pointer;color:#126756;padding:5px 0;font-weight:600}
 .ledger{overflow-x:auto}.ledger table{width:100%;border-collapse:collapse;font-size:14px}
 .ledger caption{text-align:left;font-weight:bold;padding:15px 0 8px}
 .ledger td,.ledger th{text-align:left;padding:8px;border-bottom:1px solid #ccdbd6}.ledger th{white-space:nowrap}
