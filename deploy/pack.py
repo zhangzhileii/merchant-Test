@@ -14,7 +14,7 @@ output.parent.mkdir(parents=True, exist_ok=True)
 files = {
     app / name for name in (
         "shared-wallet.mjs", "wallet-settings.mjs", "online-test.mjs", "gateway-client.mjs",
-        "deploy/install.sh", "deploy/provision.mjs", "package.json", "package-lock.json",
+        "deploy/install.sh", "deploy/provision.mjs", "deploy/ledger-transfer.mjs", "package.json", "package-lock.json",
         "public/wallet.html", "public/wallet.js", "public/history.js", "public/style.css",
         "lib/shared/database/worker.js", "migrations/postgres/0001-baseline.json",
         "migrations/postgres/0001-game-events.sql",

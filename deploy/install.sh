@@ -91,4 +91,4 @@ if ! grep -Fq "include $snippet;" "$vhost"; then
   if ! "$nginx" -t; then cp -p "$backup" "$vhost"; exit 1; fi
   kill -HUP "$master"
 fi
-curl -fsS --retry 4 --retry-delay 2 --retry-all-errors -H 'Host: merchant-test.gttgames.com' http://127.0.0.1:8081/test-wallet/health
+curl -fsS --retry 4 --retry-delay 2 --retry-all-errors https://merchant-test.gttgames.com/test-wallet/health | grep -F 'gtt-shared-test-wallet'

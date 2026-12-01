@@ -30,7 +30,7 @@ npm start
 
 1. 在私有 `.env` 设置 `MERCHANT_TEST_PG_SOURCE`，指向本机隔离 PostgreSQL 测试连接 JSON，设置下文所述的线上测试商户登录资料。在 `merchant-Test` 执行 `npm run wallet`。服务运行仓库自带的模拟钱包及版本化迁移，使用独立 schema `merchant_test_online_wallet`。玩家 `gtt-merchant-test-player` 首次初始化为 2000.0000 USD，再次启动保留余额。
 2. 使用 HTTPS 反向代理或 Cloudflare Tunnel 对接回环端口 18121。例如执行 `cloudflared tunnel --no-autoupdate --protocol http2 --edge-ip-version 4 --metrics 127.0.0.1:0 --url http://127.0.0.1:18121`。公开路径为健康检查与六个 HMAC 签名接口，18120 为本机工作台，18122 为钱包内部服务。
-3. 在 `merchant-Test` 执行 `npm run wallet:register -- https://实际公网域名`。程序比对本机和公网服务实例、查询测试玩家签名余额，再用商户后台版本号保存默认钱包地址，回读确认后更新工作台入口。只接管占位地址或此前由本机登记的地址。临时隧道重开后须用新地址重新登记，然后刷新联调台。
+3. 固定域名的共享钱包上线且旧账本迁移完成后，维护者可执行 `npm run wallet:register -- <原回调地址> <账本快照文件>`。程序核对云端健康状态、余额和流水，更新商户回调并回读确认。
 
 ## 共享钱包服务
 

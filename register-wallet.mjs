@@ -1,37 +1,31 @@
-import {readFile, writeFile, rename} from 'node:fs/promises';
-import {join} from 'node:path';
-import {check, signedHeaders} from './lib/shared/core.js';
+// 由测试环境维护者在服务器健康检查及旧账本迁移完成后运行一次。
+import {readFile} from 'node:fs/promises';
+import {check,signedHeaders} from './lib/shared/core.js';
 import {withOnlineMerchant} from './online-test.mjs';
-import {walletMerchant, walletPlayer, walletPort, stateDir} from './wallet-settings.mjs';
-
-const origin = new URL(process.argv[2]);
-check(origin.protocol === 'https:' && origin.href === origin.origin + '/', 'WALLET_ORIGIN','请提供测试钱包的公网 HTTPS 根地址。');
-const previousFile = join(stateDir,'registered-wallet.json');
-let previous;
-try { previous = JSON.parse(await readFile(previousFile,'utf8')); } catch (error) { if (error.code !== 'ENOENT') throw error; }
-async function health(base) {
-  const r = await fetch(base + '/health',{redirect:'error',signal:AbortSignal.timeout(15000)});
-  const result = await r.json();
-  check(r.ok && result.data?.service === 'gtt-merchant-test-wallet' && result.data.instance,'WALLET_HEALTH','钱包服务标识不匹配。');
-  return result.data.instance;
-}
-const [local,remote] = await Promise.all([health('http://127.0.0.1:' + walletPort),health(origin.origin)]);
-check(local === remote,'WALLET_INSTANCE','公网入口与本机实例不匹配。');
-await withOnlineMerchant(async (m,request) => {
-  check(m.id === walletMerchant && m.minor_unit === 10000 && !Object.values(m.wallet_endpoints || {}).some(Boolean),
-    'WALLET_CONFLICT','商户或独立回调与本测试钱包配置不符。');
-  check([origin.origin,'https://wallet.invalid',previous?.origin].includes(m.wallet_url),'WALLET_CONFLICT','已有其他钱包地址，请核实后切换。');
-  const path = '/wallet/v1/balance';
-  const {keys} = await request('merchants/signing/view',{id:m.id});
-  const body = JSON.stringify({player_id:walletPlayer,currency:m.currency,minor_unit:m.minor_unit});
-  const result = await fetch(origin.origin + path,{method:'POST',body,headers:signedHeaders(m.id,keys.merchant_secret,path,body),redirect:'error',signal:AbortSignal.timeout(20000)});
-  const balance = (await result.json()).data;
-  check(result.ok && balance?.player_id === walletPlayer && balance.currency === m.currency && balance.minor_unit === m.minor_unit,'WALLET_BALANCE','测试玩家签名余额查询失败。');
-  if (m.wallet_url !== origin.origin) await request('merchants/profile',{id:m.id,version:m.version,wallet_url:origin.origin});
-  const saved = (await request('merchants/list')).merchants[0];
-  check(saved.id === m.id && saved.wallet_url === origin.origin,'WALLET_SAVE','商户后台回读的钱包地址不匹配。');
-  const tmp = previousFile + '.' + process.pid;
-  await writeFile(tmp,JSON.stringify({origin:origin.origin,merchant:m.id,player:walletPlayer},null,2),{mode:0o600});
-  await rename(tmp,previousFile);
-  console.log('已验证并登记 %s 的测试钱包 %s，玩家 %s。',m.id,origin.origin,walletPlayer);
+import {walletOrigin,walletMerchant,walletHome} from './wallet-settings.mjs';
+const [previous, snapshotFile] = process.argv.slice(2);
+const snapshot = snapshotFile ? JSON.parse(await readFile(snapshotFile,'utf8')) : null;
+const r=await fetch(walletHome+'health',{redirect:'error',signal:AbortSignal.timeout(12000)});
+check(r.ok && (await r.json()).data?.service === 'gtt-shared-test-wallet','WALLET_HEALTH','固定地址未返回共享测试钱包身份。');
+await withOnlineMerchant(async(m,request)=>{
+  check(m.id===walletMerchant && m.currency==='USD' && m.minor_unit===10000 && !Object.values(m.wallet_endpoints || {}).some(Boolean),'WALLET_CONFLICT','商户或独立钱包接口与预期不符。');
+  check(m.wallet_url === walletOrigin || m.wallet_url === previous,'WALLET_CONFLICT','现有回调已变更。');
+  if (m.wallet_url!==walletOrigin && previous!=='https://wallet.invalid') {
+    check(snapshot?.merchant===m.id && snapshot.data?.accounts?.length,'WALLET_SNAPSHOT','从已有钱包迁移时需要旧账本快照。');
+    const {keys}=await request('merchants/signing/view',{id:m.id});
+    const path='/wallet/v1/transactions/list';
+    for(const a of snapshot.data.accounts) {
+      const body=JSON.stringify({player_id:a.player_id,currency:a.currency,minor_unit:m.minor_unit,limit:50});
+      const res=await fetch(walletOrigin+path,{method:'POST',body,headers:signedHeaders(m.id,keys.merchant_secret,path,body),redirect:'error',signal:AbortSignal.timeout(15000)});
+      const data=(await res.json()).data;
+      const recent=snapshot.data.transactions.filter(t=>t.player_id===a.player_id).slice(-50).reverse();
+      check(res.ok && data?.balance_minor===Number(a.balance_minor) && data.transactions.length===recent.length &&
+        recent.every((t,i)=>t.transaction_id===data.transactions[i].transaction_id && t.kind===data.transactions[i].kind),
+        'WALLET_MISMATCH','云端玩家余额或流水与旧账本不匹配。');
+    }
+  }
+  if(m.wallet_url!==walletOrigin) await request('merchants/profile',{id:m.id,version:m.version,wallet_url:walletOrigin});
+  const saved=(await request('merchants/list')).merchants[0];
+  check(saved.id===m.id && saved.wallet_url===walletOrigin,'WALLET_SAVE','商户回调回读失败。');
+  console.log('已核对测试商户 '+m.id+' 的固定钱包回调 '+walletOrigin);
 });
