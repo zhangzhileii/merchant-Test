@@ -4,7 +4,6 @@
   "type": "module",
   "scripts": {
     "start": "node --env-file-if-exists=.env server.mjs",
-    "wallet": "node --env-file-if-exists=.env wallet.mjs",
     "wallet:register": "node --env-file-if-exists=.env register-wallet.mjs",
     "wallet:shared": "node --env-file-if-exists=.env shared-wallet.mjs"
   },
