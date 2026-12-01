@@ -1,7 +1,5 @@
 # 商户接入测试工作台
 
-## 测试人员怎么用
-
 ## 测试人员启动
 
 安装 Node.js 24.17 或更高版本。测试人员分发包解压后，双击 `start.cmd` 或在解压目录执行 `npm start`。使用本仓库源码时执行 `npm ci` 和 `npm start`。打开 <http://127.0.0.1:18120/>。
@@ -10,10 +8,6 @@
 2. 填写自己的钱包玩家 ID，例如 `qa-lin-01`，再点击游戏封面获取地址。新玩家首次收到网关的有效签名余额查询时初始化为 **2000.0000 USD 模拟余额**。同一 ID 在不同电脑和游戏中沿用同一份余额和流水。建议测试人员各用一个 ID。
 3. 点击“打开游戏”。操作前后点击顶栏“共享测试钱包”，核对带入的玩家 ID，点击“查询余额与流水”，根据交易号或回合号核对操作前后余额、金额和状态。钱包可单独打开 <https://merchant-test.gttgames.com/test-wallet/>，查询需要对应测试商户的交易读取权限。
 4. 验收商户自行保管密钥的接入方式时，可手工填写网关、商户号和密钥并连接。标准线上测试连接由服务器代签，手动配置模式由本机服务签名。外部账号仅在相应商户启用预派彩时填写。
-
-## 钱包部署与迁移
-
-维护者使用 `deploy/pack.py --artifact merchant-test-wallet --build-id <版本>` 构建共享钱包，使用 `--artifact merchant-Test` 构建测试人员分发包。钱包安装脚本仅支持已引导的 GTT AWS 测试实例。运行包位于 `/srv/gtt-merchant-test/wallet-releases/<版本>`，systemd 单元为 `gtt-qa-wallet`，服务监听 `127.0.0.1:18123`。独立数据库 `gtt_qa_wallet` 按项目 mock 钱包基线迁移。测试域名路由分别转发 `/test-wallet/` 和签名接口 `/wallet/v1/`。
 
 ## 服务器与分发
 
@@ -24,6 +18,8 @@
 ## 共享钱包服务
 
 需要自建共享钱包时，配置 MERCHANT_TEST_WALLET_DATA（私有数据目录）、MERCHANT_TEST_WALLET_PROFILE（含 merchant、gateway、currency、minor_unit、secret 的私有测试商户 JSON）和 MERCHANT_TEST_PG_SOURCE，再运行 `npm run wallet:shared`。服务默认监听本机 18123，以 `/test-wallet/` 提供商户会话授权和玩家查询页面，以 `/wallet/v1/` 提供签名回调。商户门户和反向代理需由对应环境提供。
+
+部署包由 `python deploy/pack.py --artifact merchant-test-wallet --build-id <版本>` 生成。部署入口针对已配置 GTT 的 AWS 测试实例，按锁文件安装依赖，使用专用数据库和 systemd 单元。旧账本迁移使用 `deploy/ledger-transfer.mjs` 的 export、import 和 check 命令。旧钱包停写、账本核对完成后，维护者执行 `npm run wallet:register -- <原回调根地址> <快照文件>` 并回读商户回调配置。
 
 ## 本机测试配置与封面
 
