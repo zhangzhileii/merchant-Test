@@ -1,0 +1,17 @@
+{
+  "name": "gtt-merchant-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "wallet": "node --env-file-if-exists=.env wallet.mjs",
+    "wallet:register": "node --env-file-if-exists=.env register-wallet.mjs",
+    "wallet:shared": "node --env-file-if-exists=.env shared-wallet.mjs"
+  },
+  "engines": {
+    "node": ">=24.17.0"
+  },
+  "dependencies": {
+    "pg": "8.16.3"
+  }
+}

@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>共享测试钱包 · GTT</title><link rel="stylesheet" href="/test-wallet/style.css">
+<script src="/test-wallet/history.js" defer></script><script src="/test-wallet/wallet.js" defer></script></head>
+<body><header><div class="frame mast"><strong>GTT</strong><span>共享测试钱包</span>
+<nav><a href="/" target="_blank" rel="noopener noreferrer">商户后台 ↗</a></nav></div></header>
+<main class="frame"><section id="authorize" hidden><h1>授权本机工作台</h1><p id="client"></p>
+<button class="primary" type="button" id="approve">连接此工作台</button></section>
+<section id="lookup"><div class="heading"><h1>玩家余额与流水</h1></div>
+<form id="lookup-form"><label>钱包玩家 ID<input id="player" required maxlength="128" placeholder="与本机工作台填写相同的 ID" spellcheck="false"></label>
+<div class="actions"><button class="primary">查询余额与流水</button></div></form></section>
+<p id="summary" role="status"></p><a id="login" hidden href="/" target="_blank" rel="noopener noreferrer">登录商户后台 ↗</a>
+<section id="results" hidden><div class="heading"><h2 id="balance"></h2></div><p id="asof"></p>
+<div class="ledger"><table><caption>最近 50 笔钱包流水</caption><thead><tr><th>时间</th><th>操作</th><th>金额</th><th>操作前余额</th><th>操作后余额</th><th>状态</th><th>交易号 / 回合号</th></tr></thead><tbody id="rows"></tbody></table></div></section>
+</main></body></html>

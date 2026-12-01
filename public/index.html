@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GTT · 商户接入测试</title>
+  <link rel="stylesheet" href="/style.css"><script src="/history.js" defer></script><script src="/app.js" defer></script>
+</head>
+<body>
+  <header><div class="frame mast"><strong>GTT</strong><span>商户接入测试</span><span id="connection">未连接</span>
+    <nav aria-label="线上测试环境"><a target="_blank" rel="noopener noreferrer" href="https://admin-test.gttgames.com/">平台后台 ↗</a>
+      <a target="_blank" rel="noopener noreferrer" href="https://merchant-test.gttgames.com/">商户后台 ↗</a>
+      <a target="_blank" rel="noopener noreferrer" id="wallet-origin" href="https://merchant-test.gttgames.com/test-wallet/">共享测试钱包 ↗</a>
+      <a target="_blank" rel="noopener noreferrer" href="https://merchant-test.gttgames.com/#integration">接入文档 ↗</a>
+      <a target="_blank" rel="noopener noreferrer" href="https://merchant-test.gttgames.com/#transactions">交易中心 ↗</a></nav>
+  </div></header>
+  <main class="frame">
+    <section aria-labelledby="config-title">
+      <div class="heading"><h2 id="config-title">接入配置</h2><button type="button" id="disconnect" hidden>更换商户</button></div>
+      <form id="config" autocomplete="off">
+        <div class="fields credentials">
+          <label>GTT 网关地址<input id="gateway" type="url" required placeholder="https://gateway.example.com" spellcheck="false"></label>
+          <label>商户号<input id="merchant" required placeholder="GTT000001" spellcheck="false" maxlength="9"></label>
+          <label>商户密钥<input id="secret" type="password" required maxlength="64" autocomplete="off" placeholder="输入 merchant_secret"></label>
+        </div>
+        <div class="actions"><button class="primary" id="connect">连接并加载目录</button><button type="button" id="online" hidden>接入线上测试商户</button><button type="button" id="local" hidden>使用本机测试商户</button></div>
+      </form>
+      <p id="identity" hidden></p>
+      <form id="playerForm" class="fields player">
+        <label>钱包玩家 ID<input id="player" required maxlength="128" pattern="[A-Za-z0-9_.:\-]+" placeholder="填写自己的测试玩家 ID" spellcheck="false"></label>
+        <label>游戏语言<select id="language"><option value="zh">简体中文</option><option value="en">English</option></select></label>
+        <label>外部账号（预派彩时填写）<input id="external" maxlength="128" placeholder="external_username" autocomplete="off"></label>
+      </form>
+    </section>
+    <section aria-labelledby="game-title">
+      <div class="heading"><h1 id="game-title">打开游戏</h1><button type="button" id="refresh" disabled>刷新目录</button></div>
+      <div class="fields filters"><label>厂牌<select id="brand" disabled><option value="">全部厂牌</option></select></label>
+        <label>搜索游戏<input type="search" id="search" placeholder="输入中英文名称、游戏编号或代码" disabled></label></div>
+      <div id="status" role="status" aria-live="polite" tabindex="-1">连接商户后，点击游戏封面即可获取地址。</div>
+      <div id="result" hidden>
+        <strong id="selected"></strong><p id="details"></p>
+        <label>游戏地址<input id="address" readonly spellcheck="false"></label>
+        <div class="actions"><a class="primary" id="open" target="_blank" rel="noopener noreferrer">打开游戏 ↗</a><button type="button" id="copy">复制地址</button></div>
+      </div>
+      <p id="count" hidden></p><div id="games" class="games"></div>
+    </section>
+  </main>
+</body>
+</html>
